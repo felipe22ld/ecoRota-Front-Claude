@@ -1,0 +1,13 @@
+.step-count { font-size: .75rem; }
+.step-name { font-size: .9rem; }
+.form-title { font-size: 1.75rem; font-weight: 400; letter-spacing: -.01em; margin-bottom: .3rem; }
+.form-sub { font-size: .85rem; color: var(--eco-muted); margin-bottom: 1.75rem; }
+.code-box { max-width: 22rem; }
+.code-input { text-align: center; font-size: 1.4rem; letter-spacing: .4em; padding: .55rem; }
+.tg-steps {
+  list-style: none; padding: .9rem 1rem; margin: 0 0 1.5rem; background: var(--eco-bg); border-radius: .75rem; font-size: .85rem;
+  li { display: flex; gap: .65rem; align-items: flex-start; padding: .35rem 0; color: var(--eco-muted); }
+  li.ok { color: var(--eco-green-dark); }
+  .dot { font-size: 1.05rem; line-height: 1.2; }
+}
+.btn-telegram { background: #229ed9; color: #fff; font-weight: 600; border: 0; &:hover { background: #1b8bc0; color: #fff; } }

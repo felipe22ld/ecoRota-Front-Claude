@@ -1,0 +1,123 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { switchMap, of } from 'rxjs';
+import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
+import { MATERIALS, MATERIAL_LABEL, MATERIAL_SHORT, PERIOD_LABEL, PICKUP_TYPE_LABEL, VOLUME_LABEL, WEEKDAYS, WEEKDAY_LABEL, longWhen, todayIso } from '../../core/labels';
+import { MaterialType, PickupPeriod, PickupRequest, PickupType, PickupVolume, Weekday } from '../../core/models';
+import { StatusBadgeComponent } from '../../shared/ui';
+
+@Component({
+  selector: 'app-new-request',
+  imports: [ReactiveFormsModule, RouterLink, StatusBadgeComponent],
+  templateUrl: './new-request.html',
+  styles: `
+    .narrow { max-width: 740px; margin: 0 auto; }
+    .vol-card { text-align: left; background: #fff; border: 1px solid var(--eco-border); border-radius: .6rem; padding: 1rem 1.1rem; width: 100%;
+      &.active { background: var(--eco-green-soft); border-color: var(--eco-green); } }
+    .when-box { background: var(--eco-bg); border-radius: .6rem; padding: 1rem; }
+    .photo-preview { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: .5rem; }
+  `,
+})
+export class NewRequestComponent {
+  private fb = inject(FormBuilder);
+  private api = inject(ApiService);
+  private auth = inject(AuthService);
+
+  protected readonly materials = MATERIALS;
+  protected readonly materialShort = MATERIAL_SHORT;
+  protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly volumeLabel = VOLUME_LABEL;
+  protected readonly typeLabel = PICKUP_TYPE_LABEL;
+  protected readonly periods: PickupPeriod[] = ['Morning', 'Afternoon', 'Evening'];
+  protected readonly periodLabel = PERIOD_LABEL;
+  protected readonly today = todayIso();
+  protected readonly longWhen = longWhen;
+  protected readonly weekdays = WEEKDAYS;
+  protected readonly weekdayLabel = WEEKDAY_LABEL;
+  protected readonly canUploadPhoto = API_FEATURES.photoUpload;
+  /** Dias escolhidos na retirada fixa. */
+  protected readonly selectedDays = signal<Weekday[]>([]);
+
+  protected readonly address = computed(() => this.auth.user()?.address ?? null);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly photo = signal<File | null>(null);
+  protected readonly photoPreview = signal<string | null>(null);
+  protected readonly created = signal<PickupRequest | null>(null);
+
+  protected readonly form = this.fb.nonNullable.group({
+    material: [null as MaterialType | null, Validators.required],
+    otherMaterial: [''],
+    volume: ['Low' as PickupVolume],
+    notes: ['', Validators.maxLength(500)],
+    pickupType: ['Single' as PickupType],
+    pickupDate: [this.today, Validators.required],
+    period: ['Morning' as PickupPeriod],
+  });
+
+  constructor() {
+    // Atualiza o endereço do cadastro (pode ter mudado em outra sessão).
+    this.api.me().subscribe({ next: u => this.auth.setUser(u) });
+  }
+
+  set<K extends 'material' | 'volume' | 'pickupType'>(key: K, value: (typeof this.form.value)[K]): void {
+    this.form.controls[key].setValue(value as never);
+  }
+
+  onPhoto(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (file && file.size > 5 * 1024 * 1024) { this.error.set('A foto deve ter no máximo 5 MB.'); return; }
+    this.error.set(null);
+    this.photo.set(file);
+    if (this.photoPreview()) URL.revokeObjectURL(this.photoPreview()!);
+    this.photoPreview.set(file ? URL.createObjectURL(file) : null);
+  }
+
+  toggleDay(day: Weekday): void {
+    this.selectedDays.update(list => (list.includes(day) ? list.filter(d => d !== day) : [...list, day]));
+  }
+
+  /** Validações que o formulário reativo não cobre (mesmas regras da API). */
+  get extraInvalid(): boolean {
+    const v = this.form.getRawValue();
+    if (v.material === 'Other' && !v.otherMaterial.trim()) return true;
+    return v.pickupType === 'Recurring' ? this.selectedDays().length === 0 : !v.pickupDate;
+  }
+
+  removePhoto(): void {
+    this.onPhoto({ target: { files: [] } } as unknown as Event);
+  }
+
+  submit(): void {
+    if (this.form.invalid || this.extraInvalid || !this.address()) { this.form.markAllAsTouched(); return; }
+    const v = this.form.getRawValue();
+    const recurring = v.pickupType === 'Recurring';
+
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.createPickup({
+      material: v.material!,
+      otherMaterial: v.material === 'Other' ? v.otherMaterial.trim() : null,
+      volume: v.volume,
+      notes: v.notes.trim() || null,
+      pickupType: v.pickupType,
+      pickupDate: recurring ? null : v.pickupDate,
+      weekdays: recurring ? this.selectedDays() : [],
+      period: v.period,
+    }).pipe(
+      switchMap(req => (this.canUploadPhoto && this.photo() ? this.api.uploadPhoto(req.id, this.photo()!) : of(req))),
+    ).subscribe({
+      next: req => { this.loading.set(false); this.created.set(req); window.scrollTo({ top: 0 }); },
+      error: err => { this.loading.set(false); this.error.set(errorMessage(err)); },
+    });
+  }
+
+  newRequest(): void {
+    this.created.set(null);
+    this.removePhoto();
+    this.selectedDays.set([]);
+    this.form.reset({ material: null, otherMaterial: '', volume: 'Low', notes: '', pickupType: 'Single', pickupDate: this.today, period: 'Morning' });
+  }
+}

@@ -1,0 +1,152 @@
+<div class="page-container">
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a routerLink="/prestador">Home</a></li>
+    @if (isAvailable() || isRefused() || !isMine() || justAccepted()) {
+      <li class="breadcrumb-item"><a routerLink="/prestador/pedidos">Pedidos próximos</a></li>
+    } @else {
+      <li class="breadcrumb-item"><a routerLink="/prestador/coletas">Minhas coletas</a></li>
+    }
+    <li class="breadcrumb-item active fw-semibold">{{ justAccepted() ? 'Pedido aceito' : 'Detalhes do pedido' }}</li>
+  </ol></nav>
+
+  @if (loading()) { <app-loading /> }
+  @else if (req(); as r) {
+    @if (justAccepted()) {
+      <!-- ===================== Pedido aceito ===================== -->
+      <div class="eco-panel mx-auto text-center" style="max-width: 740px">
+        <span class="circle-icon mb-2"><i class="bi bi-shield-check"></i></span>
+        <p class="eyebrow upper small">Pedido aceito</p>
+        <h1 class="page-title fs-1 mb-3">Esta coleta agora é sua</h1>
+        <p class="text-muted-eco small mx-auto mb-3" style="max-width: 26rem">O solicitante recebeu a atualização. O pedido foi removido da lista pública e fará parte das suas coletas.</p>
+        <app-status-badge [status]="r.status" />
+
+        <div class="info-grid text-start mt-4">
+          <div><span class="info-label"><i class="bi bi-house"></i> Local</span><span class="info-value">{{ r.address.fullAddress }}</span></div>
+          <div><span class="info-label"><i class="bi bi-recycle"></i> Material</span><span class="info-value">{{ materialLabel[r.material] }}</span></div>
+          <div><span class="info-label"><i class="bi bi-box-seam"></i> Volume</span><span class="info-value">{{ volumeLabel[r.volume] }}</span></div>
+          <div><span class="info-label"><i class="bi bi-clock"></i> Período</span><span class="info-value">{{ longWhen(r.pickupDate, r.period, r.weekdays) }}</span></div>
+        </div>
+
+        <div class="row g-3 mt-2">
+          <div class="col-sm-6">
+            @if (r.requester) {
+              <a class="btn btn-primary w-100" [href]="r.requester.whatsAppUrl" target="_blank" rel="noopener">Falar pelo WhatsApp <i class="bi bi-arrow-right ms-1"></i></a>
+            }
+          </div>
+          <div class="col-sm-6"><a class="btn btn-secondary w-100" routerLink="/prestador/pedidos">Voltar aos pedidos</a></div>
+        </div>
+        <button class="btn btn-link link-action mt-3" type="button" (click)="justAccepted.set(false)">Ver detalhes da coleta</button>
+      </div>
+    } @else {
+      <!-- ===================== Detalhes ===================== -->
+      <div class="eco-panel mx-auto" style="max-width: 1000px">
+        <p class="eyebrow">Detalhes do pedido</p>
+        <h1 class="page-title">{{ materialLabel[r.material] }}</h1>
+        <p class="text-muted-eco small mb-3">
+          @if (isAvailable()) { Confira as informações antes de decidir se deseja aceitar. }
+          @else if (isRefused()) { Você recusou este pedido. }
+          @else { Acompanhe e atualize o andamento desta coleta. }
+        </p>
+        <app-status-badge [status]="r.status" [available]="isAvailable()" />
+
+        <div class="row g-4 mt-1">
+          <div class="col-md-6">
+            <div class="detail-list">
+              <div>
+                <div class="info-label fw-semibold small mb-1"><i class="bi bi-person text-success me-2"></i>Solicitante</div>
+                <div class="small">{{ r.requesterName }}
+                  @if (r.requester) { · {{ formatPhone(r.requester.phone) }} }
+                </div>
+              </div>
+              <div>
+                <div class="fw-semibold small mb-1"><i class="bi bi-recycle text-success me-2"></i>Material</div>
+                <div class="small">{{ materialLabel[r.material] }}</div>
+              </div>
+              <div>
+                <div class="fw-semibold small mb-1"><i class="bi bi-house text-success me-2"></i>Local</div>
+                <div class="small">{{ r.address.fullAddress }}</div>
+              </div>
+              <div>
+                <div class="fw-semibold small mb-1"><i class="bi bi-box-seam text-success me-2"></i>Volume</div>
+                <div class="small">{{ volumeLabel[r.volume] }}</div>
+              </div>
+              <div>
+                <div class="fw-semibold small mb-1"><i class="bi bi-clock text-success me-2"></i>Período</div>
+                <div class="small">{{ typeLabel[r.pickupType] }} • {{ longWhen(r.pickupDate, r.period, r.weekdays) }}</div>
+              </div>
+              @if (r.notes) {
+                <div>
+                  <div class="fw-semibold small mb-1"><i class="bi bi-chat-left-text text-success me-2"></i>Observações</div>
+                  <div class="small">{{ r.notes }}</div>
+                </div>
+              }
+              @if (!isAvailable()) {
+                <div>
+                  <div class="fw-semibold small mb-2"><i class="bi bi-signpost-split text-success me-2"></i>Andamento</div>
+                  <app-pickup-timeline [request]="r" />
+                </div>
+              }
+            </div>
+          </div>
+          <div class="col-md-6">
+            @if (r.photoUrl) {
+              <img [src]="r.photoUrl" alt="Foto dos materiais" class="photo" />
+            } @else {
+              <div class="no-photo"><i class="bi bi-image"></i><span class="small mt-2">O solicitante não enviou foto</span></div>
+            }
+          </div>
+        </div>
+
+        @if (error()) { <div class="alert alert-danger small py-2 mt-4 mb-0">{{ error() }}</div> }
+
+        <div class="row g-3 mt-2">
+          @if (isAvailable()) {
+            <div class="col-sm-6">
+              <button class="btn btn-primary w-100" type="button" [disabled]="busy()" (click)="accept()">
+                @if (busy() && !refusing()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                Aceitar pedido
+              </button>
+            </div>
+            <div class="col-sm-6">
+              <button class="btn btn-outline-danger w-100" type="button" [disabled]="busy()" (click)="refuse()">
+                @if (refusing()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                Recusar pedido
+              </button>
+            </div>
+          } @else if (isRefused()) {
+            <div class="col-12">
+              <div class="alert alert-light border small py-2 mb-0">
+                <i class="bi bi-x-circle me-1"></i>Você recusou este pedido. Ele não aparece mais na sua lista de pedidos próximos.
+              </div>
+            </div>
+            <div class="col-sm-6"><a class="btn btn-secondary w-100" routerLink="/prestador/pedidos">Ver outros pedidos</a></div>
+          } @else if (isMine()) {
+            @if (r.requester) {
+              <div class="col-sm-6"><a class="btn btn-outline-eco w-100" [href]="r.requester.whatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>Falar pelo WhatsApp</a></div>
+            }
+            @if (!canUpdateProgress) {
+            } @else if (r.status === 'Accepted') {
+              <div class="col-sm-6">
+                <button class="btn btn-primary w-100" type="button" [disabled]="busy()" (click)="start()">
+                  @if (busy()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                  Iniciar coleta
+                </button>
+              </div>
+            } @else if (r.status === 'Collecting') {
+              <div class="col-sm-6">
+                <button class="btn btn-primary w-100" type="button" [disabled]="busy()" (click)="complete()">
+                  @if (busy()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                  Marcar como coletado
+                </button>
+              </div>
+            } @else if (r.status === 'Collected') {
+              <div class="col-sm-6 d-flex align-items-center small text-success fw-semibold">
+                <i class="bi bi-check-circle me-2"></i>Coleta concluída{{ r.completedAt ? ' em ' + formatDateTime(r.completedAt) : '' }}
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  } @else { <div class="alert alert-danger">{{ error() }}</div> }
+</div>

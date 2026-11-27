@@ -1,0 +1,151 @@
+<div class="page-container">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/gerador">Home</a></li>
+      @if (created()) {
+        <li class="breadcrumb-item"><a href="" (click)="$event.preventDefault(); newRequest()">Nova solicitação</a></li>
+        <li class="breadcrumb-item active fw-semibold">Solicitação publicada</li>
+      } @else {
+        <li class="breadcrumb-item active fw-semibold">Nova solicitação</li>
+      }
+    </ol>
+  </nav>
+
+  @if (created(); as req) {
+    <!-- ===================== Sucesso ===================== -->
+    <div class="eco-panel narrow text-center">
+      <span class="circle-icon mb-2"><i class="bi bi-shield-check"></i></span>
+      <p class="eyebrow upper small">Solicitação publicada</p>
+      <h1 class="page-title fs-1 mb-3">Seu pedido foi aberto<br class="d-none d-sm-inline" /> com sucesso!</h1>
+      <p class="text-muted-eco small mx-auto mb-3" style="max-width: 24rem">Prestadores próximos já podem visualizar e aceitar sua solicitação.</p>
+      <app-status-badge [status]="req.status" />
+
+      <div class="info-grid text-start mt-4">
+        <div><span class="info-label"><i class="bi bi-house"></i> Local</span><span class="info-value">{{ req.address.fullAddress }}</span></div>
+        <div><span class="info-label"><i class="bi bi-recycle"></i> Material</span><span class="info-value">{{ materialLabel[req.material] }}</span></div>
+        <div><span class="info-label"><i class="bi bi-box-seam"></i> Volume</span><span class="info-value">{{ volumeLabel[req.volume] }}</span></div>
+        <div><span class="info-label"><i class="bi bi-truck"></i> Retirada</span><span class="info-value">{{ typeLabel[req.pickupType] }} • {{ longWhen(req.pickupDate, req.period, req.weekdays) }}</span></div>
+      </div>
+
+      <div class="row g-3 mt-2">
+        <div class="col-sm-6"><a class="btn btn-primary w-100" [routerLink]="['/gerador/solicitacoes', req.id]">Acompanhar solicitação</a></div>
+        <div class="col-sm-6"><button class="btn btn-secondary w-100" type="button" (click)="newRequest()">Nova solicitação</button></div>
+      </div>
+    </div>
+  } @else {
+    <!-- ===================== Formulário ===================== -->
+    <form class="eco-panel narrow" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <p class="eyebrow">Nova Solicitação</p>
+      <h1 class="page-title mb-2">O que você precisa descartar?</h1>
+      <p class="text-muted-eco small mb-4">Preencha o necessário para publicar seu pedido para prestadores próximos.</p>
+
+      <div class="eco-card d-flex gap-3 align-items-center p-3 mb-4">
+        <span class="icon-tile"><i class="bi bi-geo-alt"></i></span>
+        @if (address(); as a) {
+          <div>
+            <div class="fw-semibold small">Local de retirada</div>
+            <div class="small">{{ a.fullAddress }}</div>
+            <div class="text-muted-eco" style="font-size: .72rem">Endereço do cadastro · <a routerLink="/gerador/perfil">alterar</a></div>
+          </div>
+        } @else {
+          <div class="small">Cadastre seu endereço em <a routerLink="/gerador/perfil">Meu perfil</a> para pedir retirada.</div>
+        }
+      </div>
+
+      <label class="small-label">Tipo de material</label>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        @for (m of materials; track m) {
+          <button type="button" class="chip" [class.active]="form.value.material === m" (click)="set('material', m)">{{ materialShort[m] }}</button>
+        }
+      </div>
+      @if (form.value.material === 'Other') {
+        <div class="mb-3">
+          <label class="small-label" for="other">Qual outro material?</label>
+          <input id="other" class="form-control" formControlName="otherMaterial" placeholder="Descreva o material" />
+        </div>
+      }
+
+      <label class="small-label mt-2">Volume</label>
+      <div class="row g-3 mb-2">
+        <div class="col-sm-6">
+          <button type="button" class="vol-card" [class.active]="form.value.volume === 'Low'" (click)="set('volume', 'Low')">
+            <span class="d-block fw-semibold small mb-1">Baixo</span>
+            <span class="d-block text-muted-eco" style="font-size: .72rem">Sacolas, caixas ou pequenas quantidades</span>
+          </button>
+        </div>
+        <div class="col-sm-6">
+          <button type="button" class="vol-card" [class.active]="form.value.volume === 'Large'" (click)="set('volume', 'Large')">
+            <span class="d-block fw-semibold small mb-1">Grande</span>
+            <span class="d-block text-muted-eco" style="font-size: .72rem">Móveis, muitos sacos ou grande quantidade</span>
+          </button>
+        </div>
+      </div>
+      @if (form.value.volume === 'Low') {
+        <div class="hint-bar mb-4">Para quantidades pequenas, um <a routerLink="/gerador/pontos-de-descarte">ponto de descarte próximo</a> também pode ser prático.</div>
+      } @else { <div class="mb-4"></div> }
+
+      @if (canUploadPhoto) {
+      <label class="upload-box mb-4">
+        @if (photoPreview()) {
+          <img [src]="photoPreview()" alt="Foto escolhida" class="photo-preview" />
+          <span class="flex-grow-1">
+            <span class="d-block fw-semibold small">{{ photo()?.name }}</span>
+            <span class="d-block text-muted-eco" style="font-size: .72rem">Clique para trocar a foto</span>
+          </span>
+          <button type="button" class="btn btn-sm btn-link text-danger" (click)="$event.preventDefault(); removePhoto()">Remover</button>
+        } @else {
+          <i class="bi bi-plus-lg"></i>
+          <span>
+            <span class="d-block fw-semibold small">Adicionar foto</span>
+            <span class="d-block text-muted-eco" style="font-size: .72rem">Opcional, mas ajuda quem for recolher</span>
+          </span>
+        }
+        <input type="file" accept="image/*" class="d-none" (change)="onPhoto($event)" />
+      </label>
+      }
+
+      <div class="d-flex justify-content-between"><label class="small-label" for="notes">Observações</label><span class="text-muted-eco" style="font-size: .72rem">Opcional</span></div>
+      <textarea id="notes" class="form-control mb-4" rows="2" formControlName="notes" placeholder="Ex.: deixar na portaria, interfone 34, portão lateral"></textarea>
+
+      <label class="small-label">Tipo de retirada</label>
+      <div class="segmented outline mb-3">
+        <button type="button" [class.active]="form.value.pickupType === 'Single'" (click)="set('pickupType', 'Single')">Retirada única</button>
+        <button type="button" [class.active]="form.value.pickupType === 'Recurring'" (click)="set('pickupType', 'Recurring')">Fixa / Recorrente</button>
+      </div>
+
+      <div class="when-box mb-4">
+        <div class="row g-3">
+          @if (form.value.pickupType === 'Recurring') {
+            <div class="col-sm-6">
+              <label class="small-label">Dias da semana</label>
+              <div class="d-flex flex-wrap gap-2">
+                @for (d of weekdays; track d) {
+                  <button type="button" class="chip" [class.active]="selectedDays().includes(d)" (click)="toggleDay(d)">{{ weekdayLabel[d] }}</button>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="col-sm-6">
+              <label class="small-label" for="date">Data de retirada</label>
+              <input id="date" type="date" class="form-control" formControlName="pickupDate" [min]="today" />
+            </div>
+          }
+          <div class="col-sm-6">
+            <label class="small-label" for="period">Período</label>
+            <select id="period" class="form-select" formControlName="period">
+              @for (p of periods; track p) { <option [value]="p">{{ periodLabel[p] }}</option> }
+            </select>
+          </div>
+        </div>
+        <p class="text-muted-eco mb-0 mt-3" style="font-size: .75rem">Isso ajuda o prestador a entender quando pode passar. O horário final pode ser combinado.</p>
+      </div>
+
+      @if (error()) { <div class="alert alert-danger small py-2">{{ error() }}</div> }
+
+      <button class="btn btn-primary w-100" type="submit" [disabled]="form.invalid || extraInvalid || !address() || loading()">
+        @if (loading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
+        Publicar solicitação <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </form>
+  }
+</div>

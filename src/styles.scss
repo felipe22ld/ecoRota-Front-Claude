@@ -1,0 +1,220 @@
+// ---------------------------------------------------------------------------
+// Tema EcoRota sobre o Bootstrap 5.3 (cores e tipografia extraídas do Figma)
+// ---------------------------------------------------------------------------
+$eco-green: #1f7a4d;        // botões principais
+$eco-green-dark: #0d5f32;   // títulos de marca, ícones
+$eco-green-deep: #145c38;
+$eco-leaf: #61b43d;
+$eco-green-soft: #e8f5ee;   // opção selecionada
+$eco-green-badge: #b7e5cb;
+$eco-navy: #1f4e79;         // botão secundário
+$eco-navy-dark: #153653;
+$eco-blue-soft: #eaf1f7;
+$eco-blue-badge: #d4e3ef;
+$eco-orange: #ef6c00;
+$eco-yellow: #ffe082;
+$eco-red: #c62828;
+$eco-red-soft: #f5c0c0;
+$eco-bg: #f0f2f1;
+$eco-text: #1a1a1a;
+$eco-muted: #5c5c5c;
+$eco-border: #c9cecc;
+$eco-border-soft: #e2e6e4;
+
+$primary: $eco-green;
+$secondary: $eco-navy;
+$success: $eco-green;
+$danger: $eco-red;
+$warning: $eco-yellow;
+$body-bg: #fff; // componentes brancos; o fundo da página é aplicado no body abaixo
+$body-color: $eco-text;
+$secondary-color: $eco-muted;
+$border-color: $eco-border;
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$font-size-base: .9375rem;
+$headings-font-weight: 400;
+$border-radius: .5rem;
+$border-radius-lg: .75rem;
+$border-radius-xl: 1.25rem;
+$input-border-color: $eco-border;
+$input-padding-y: .7rem;
+$input-padding-x: .9rem;
+$input-placeholder-color: #9a9a9a;
+$input-focus-border-color: $eco-green;
+$input-focus-box-shadow: 0 0 0 .2rem rgba($eco-green, .15);
+$btn-padding-y: .6rem;
+$btn-padding-x: 1.1rem;
+$btn-font-weight: 600;
+$link-color: $eco-green-dark;
+$breadcrumb-divider-color: $eco-muted;
+$breadcrumb-active-color: $eco-navy;
+$dropdown-link-active-bg: $eco-green-soft;
+$dropdown-link-active-color: $eco-text;
+
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+  --eco-green: #{$eco-green};
+  --eco-green-dark: #{$eco-green-dark};
+  --eco-green-soft: #{$eco-green-soft};
+  --eco-navy: #{$eco-navy};
+  --eco-bg: #{$eco-bg};
+  --eco-border: #{$eco-border};
+  --eco-muted: #{$eco-muted};
+  --eco-red: #{$eco-red};
+}
+
+body { -webkit-font-smoothing: antialiased; min-height: 100vh; background: $eco-bg; }
+
+// ----- Tipografia -----------------------------------------------------------
+.eyebrow { color: $eco-green-dark; font-size: .8rem; font-weight: 500; margin-bottom: .35rem; }
+.eyebrow.upper { text-transform: uppercase; letter-spacing: .02em; }
+.page-title { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.1; margin-bottom: .4rem; }
+.section-title { font-size: 1.35rem; font-weight: 400; margin-bottom: .2rem; }
+.text-muted-eco { color: $eco-muted; }
+.small-label { font-size: .8rem; font-weight: 600; margin-bottom: .35rem; display: block; }
+.fw-semibold { font-weight: 600; }
+
+// ----- Superfícies ----------------------------------------------------------
+.eco-card {
+  background: #fff;
+  border: 1px solid $eco-border;
+  border-radius: $border-radius-lg;
+}
+.eco-panel {
+  background: #fff;
+  border-radius: $border-radius-xl;
+  box-shadow: 0 12px 40px rgba(20, 40, 30, .08), 0 1px 3px rgba(20, 40, 30, .06);
+  padding: 2rem;
+  @include media-breakpoint-up(md) { padding: 2.25rem 2.5rem; }
+}
+.icon-tile {
+  width: 2.6rem; height: 2.6rem; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: .6rem; background: $eco-green-soft; color: $eco-green-dark; font-size: 1.15rem;
+  &.blue { background: $eco-blue-soft; color: $eco-navy; }
+  &.white { background: #fff; color: $eco-green-dark; }
+  &.lg { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; border-radius: .8rem; }
+}
+.circle-icon {
+  width: 3.25rem; height: 3.25rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: $eco-green-dark; color: #fff; font-size: 1.4rem;
+  &.soft { background: $eco-green-soft; color: $eco-green-dark; }
+}
+
+// ----- Botões ---------------------------------------------------------------
+.btn-primary { --bs-btn-hover-bg: #{$eco-green-deep}; --bs-btn-hover-border-color: #{$eco-green-deep};
+  --bs-btn-disabled-bg: #{$eco-border}; --bs-btn-disabled-border-color: #{$eco-border}; --bs-btn-disabled-color: #fff; --bs-btn-disabled-opacity: 1; }
+.btn-dark-green { @include button-variant($eco-green-dark, $eco-green-dark, $hover-background: $eco-green-deep);
+  --bs-btn-disabled-bg: #{$eco-border}; --bs-btn-disabled-border-color: #{$eco-border}; --bs-btn-disabled-color: #fff; --bs-btn-disabled-opacity: 1; }
+.btn-secondary { --bs-btn-hover-bg: #{$eco-navy-dark}; --bs-btn-hover-border-color: #{$eco-navy-dark}; }
+.btn-outline-eco {
+  @include button-outline-variant($eco-green-dark, $color-hover: $eco-green-dark, $active-background: $eco-green-soft, $active-border: $eco-green-dark, $active-color: $eco-green-dark);
+  --bs-btn-hover-bg: #{$eco-green-soft}; --bs-btn-border-color: #{$eco-border-soft};
+  background: #fff; font-weight: 600;
+}
+.link-action { color: $eco-green-dark; font-weight: 600; font-size: .8rem; text-decoration: none; white-space: nowrap;
+  &:hover { text-decoration: underline; } }
+
+// ----- Seleções (cards de escolha, segmentos e chips) -----------------------
+.choice-card {
+  display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left;
+  background: #fff; border: 1px solid $eco-border; border-radius: $border-radius-lg; padding: 1.1rem 1.2rem;
+  transition: border-color .15s, background-color .15s;
+  &:hover { border-color: $eco-green; }
+  &.active { background: $eco-green-soft; border-color: $eco-green; }
+  .choice-radio { margin-left: auto; width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1.5px solid $eco-border; flex: 0 0 auto; }
+  &.active .choice-radio { border: 3px solid $eco-green-dark; }
+}
+.segmented {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
+  button {
+    border: 1px solid transparent; background: $eco-border-soft; color: $eco-muted; border-radius: $border-radius;
+    padding: .65rem; font-weight: 600; font-size: .9rem;
+    &.active { background: $eco-green-soft; border-color: $eco-green; color: $eco-green-dark; }
+  }
+  &.outline button { background: #fff; border-color: $eco-border; color: $eco-text;
+    &.active { background: $eco-green-soft; border-color: $eco-green; color: $eco-green-dark; } }
+}
+.chip {
+  border: 1px solid $eco-border; background: #fff; color: $eco-text; border-radius: 2rem;
+  padding: .3rem .85rem; font-size: .8rem; font-weight: 500;
+  &.active { background: $eco-green-soft; border-color: $eco-green; color: $eco-green-dark; font-weight: 600; }
+}
+.hint-bar { background: $eco-blue-soft; border-radius: $border-radius; font-size: .82rem; padding: .55rem .9rem; color: $eco-text; }
+.upload-box {
+  display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; cursor: pointer;
+  background: $eco-blue-soft; border: 1.5px dashed $eco-navy; border-radius: $border-radius-lg; padding: 1rem 1.25rem;
+  .bi-plus-lg { font-size: 1.5rem; color: $eco-green-dark; }
+}
+
+// ----- Etapas do cadastro ---------------------------------------------------
+.stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem;
+  span { height: 4px; border-radius: 4px; background: $eco-border-soft; }
+  span.done { background: $eco-green; } }
+
+// ----- Badges de status e de material ---------------------------------------
+.status-badge { display: inline-block; border-radius: 2rem; padding: .32rem .8rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.st-AwaitingCollector { background: $eco-orange; color: #fff; }
+.st-Accepted { background: $eco-blue-badge; color: $eco-navy-dark; }
+.st-Collecting { background: $eco-yellow; color: #6b4b00; }
+.st-Collected, .st-Available { background: $eco-green-badge; color: $eco-green-dark; }
+.st-Cancelled, .st-Refused { background: $eco-red-soft; color: $eco-red; }
+.mat-badge { display: inline-block; border-radius: 2rem; padding: .18rem .65rem; font-size: .72rem; font-weight: 600; }
+.mat-Paper { background: $eco-navy-dark; color: #fff; }
+.mat-Plastic { background: $eco-red; color: #fff; }
+.mat-Metal { background: $eco-yellow; color: #5a4300; }
+.mat-Glass { background: $eco-green; color: #fff; }
+.mat-Electronics { background: $eco-muted; color: #fff; }
+.mat-Other { background: $eco-border-soft; color: $eco-text; }
+
+// ----- Tabelas no estilo do design ------------------------------------------
+.eco-table-wrap { background: #fff; border: 1px solid $eco-border; border-radius: $border-radius-lg; overflow: hidden; }
+.eco-table { margin: 0; --bs-table-bg: #fff;
+  thead th { background: #f7f8f7; font-weight: 500; color: $eco-text; font-size: .9rem; padding: .85rem 1rem; border-bottom-color: $eco-border; }
+  td { padding: .7rem 1rem; vertical-align: middle; font-size: .82rem; border-color: $eco-border-soft; }
+  tbody tr:last-child td { border-bottom: 0; }
+}
+
+// ----- Grade de informações (detalhes / sucesso) ----------------------------
+.info-grid { display: grid; grid-template-columns: 1fr; border: 1px solid $eco-navy-dark; border-radius: $border-radius-lg; overflow: hidden;
+  @include media-breakpoint-up(sm) { grid-template-columns: 1fr 1fr; }
+  > div { padding: .9rem 1rem; border-bottom: 1px solid $eco-navy-dark;
+    @include media-breakpoint-up(sm) { &:nth-child(odd) { border-right: 1px solid $eco-navy-dark; } &:nth-last-child(-n+2):nth-child(odd), &:last-child { border-bottom: 0; } }
+    @include media-breakpoint-down(sm) { &:last-child { border-bottom: 0; } }
+  }
+  .info-label { font-weight: 600; font-size: .9rem; display: flex; align-items: center; gap: .45rem; margin-bottom: .45rem; i { color: $eco-green-dark; font-size: 1.05rem; } }
+  .info-value { font-size: .8rem; font-weight: 500; }
+}
+
+// ----- Filtros (selects compactos) ------------------------------------------
+.filter-select { width: auto; font-size: .78rem; font-weight: 600; padding: .45rem 2rem .45rem .7rem; border-radius: .45rem; background-color: #fff; }
+
+.breadcrumb { font-size: .75rem; margin-bottom: 1.6rem; a { color: $eco-muted; text-decoration: none; } }
+.page-container { max-width: 1440px; margin: 0 auto; padding: 1.75rem 1rem 3rem; @include media-breakpoint-up(md) { padding: 2rem 3.5rem 4rem; } }
+.form-control, .form-select { font-size: .875rem; }
+.empty-state { text-align: center; color: $eco-muted; padding: 2.5rem 1rem; i { font-size: 2rem; display: block; margin-bottom: .5rem; color: $eco-border; } }
+
+// ----- Cards da página inicial -----
+.location-pill {
+  display: inline-flex; align-items: center; gap: .4rem; background: #fff; border: 1px solid var(--eco-navy);
+  border-radius: 2rem; padding: .35rem .85rem; font-size: .75rem; color: var(--eco-text);
+  i { color: var(--eco-green-dark); }
+}
+.hero-card {
+  display: flex; align-items: center; gap: 1.25rem; padding: 1.6rem 1.75rem; border-radius: .9rem; text-decoration: none; height: 100%;
+  transition: transform .15s, box-shadow .15s;
+  &:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(20, 60, 40, .14); }
+  &.green { background: var(--eco-green); color: #fff; }
+  &.white { background: #fff; color: var(--eco-text); border: 1px solid var(--eco-navy); box-shadow: 0 6px 20px rgba(20, 40, 60, .08); }
+  .icon-tile { color: var(--eco-green-dark); }
+}
+.hero-card-title { font-size: 1.35rem; font-weight: 600; margin-bottom: .35rem; }
+.hero-card-sub { font-size: .78rem; opacity: .9; }
+.quick-link {
+  display: flex; align-items: center; gap: .9rem; background: #fff; border: 1px solid var(--eco-border); border-radius: .75rem;
+  padding: .85rem 1.25rem; font-weight: 600; font-size: .9rem; color: var(--eco-text); text-decoration: none;
+  &:hover { border-color: var(--eco-green); }
+}
