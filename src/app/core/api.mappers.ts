@@ -29,11 +29,8 @@ export interface CadastroResponseApi { id: string; nome: string; email: string |
 
 interface SolicitacaoBaseApi {
   id: string;
-  materiais?: TipoMaterial[];
-  outrosMateriais?: string | null;
-  /** Formato antigo (um material só). Lido enquanto a API em produção ainda não tiver a lista. */
-  material?: TipoMaterial;
-  outroMaterial?: string | null;
+  materiais: TipoMaterial[];
+  outrosMateriais: string | null;
   volume: VolumeApi;
   observacoes: string | null;
   tipoRetirada: TipoRetirada;
@@ -215,10 +212,6 @@ export function toApiSolicitacao(r: CreatePickupRequest) {
   return {
     materiais,
     outrosMateriais: outros,
-    // Formato antigo, para a API que ainda espera um material só (a nova ignora estes campos).
-    // Remover quando a versão com lista de materiais estiver publicada.
-    material: materiais.includes('Outros') && materiais.length === 1 ? 'Outros' : materiais.find(m => m !== 'Outros') ?? materiais[0],
-    outroMaterial: materiais.includes('Outros') && materiais.length === 1 ? outros : null,
     volume: VOLUME_TO_API[r.volume],
     observacoes: r.notes || null,
     tipoRetirada: TYPE_TO_API[r.pickupType],
@@ -237,8 +230,8 @@ function apiDate(value: string | null | undefined): string | null {
 function fromApiBase(s: SolicitacaoBaseApi): Omit<PickupRequest, 'requesterName' | 'requester' | 'collector' | 'sameNeighborhood'> {
   return {
     id: s.id,
-    materials: (s.materiais ?? (s.material ? [s.material] : [])).map(m => MATERIAL_FROM_API[m]),
-    otherMaterials: s.outrosMateriais ?? s.outroMaterial ?? null,
+    materials: (s.materiais ?? []).map(m => MATERIAL_FROM_API[m]),
+    otherMaterials: s.outrosMateriais ?? null,
     volume: VOLUME_FROM_API[s.volume],
     status: STATUS_FROM_API[s.status],
     pickupType: TYPE_FROM_API[s.tipoRetirada],
