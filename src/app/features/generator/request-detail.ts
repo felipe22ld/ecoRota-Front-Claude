@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
-import { MATERIAL_LABEL, PICKUP_TYPE_LABEL, VOLUME_LABEL, formatPhone, longWhen } from '../../core/labels';
+import { MATERIAL_LABEL, materialsText, PICKUP_TYPE_LABEL, VOLUME_LABEL, formatPhone, longWhen } from '../../core/labels';
 import { PickupRequest } from '../../core/models';
 import { LoadingComponent, StatusBadgeComponent, PickupTimelineComponent } from '../../shared/ui';
 
@@ -20,7 +20,7 @@ import { LoadingComponent, StatusBadgeComponent, PickupTimelineComponent } from 
       @else if (req(); as r) {
         <div class="eco-panel mx-auto" style="max-width: 820px">
           <p class="eyebrow">Acompanhamento</p>
-          <h1 class="page-title">{{ materialLabel[r.material] }}</h1>
+          <h1 class="page-title">{{ materialsText(r.materials, r.otherMaterials) }}</h1>
           <p class="text-muted-eco small mb-3">Veja as informações e o andamento desta solicitação.</p>
           <app-status-badge [status]="r.status" />
 
@@ -78,6 +78,7 @@ export class RequestDetailComponent {
   readonly id = input.required<string>();
 
   protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly materialsText = materialsText;
   protected readonly volumeLabel = VOLUME_LABEL;
   protected readonly typeLabel = PICKUP_TYPE_LABEL;
   protected readonly longWhen = longWhen;

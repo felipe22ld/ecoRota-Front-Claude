@@ -132,7 +132,7 @@ export class ProfileComponent {
   protected readonly error = signal<string | null>(null);
   protected readonly selected = signal<MaterialType[]>([]);
 
-  protected personal = this.fb.nonNullable.group({ name: ['', [Validators.required, Validators.minLength(3)]], email: ['', [Validators.required, Validators.email]] });
+  protected personal = this.fb.nonNullable.group({ name: ['', [Validators.required, Validators.minLength(3)]], email: ['', Validators.email] });
   protected otherMaterials = new FormControl('', { nonNullable: true });
   protected address: FormGroup = buildAddressGroup(this.fb);
   protected area = this.fb.nonNullable.group({ city: ['', Validators.required], neighborhood: ['', Validators.required] });

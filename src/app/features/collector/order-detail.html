@@ -22,7 +22,7 @@
 
         <div class="info-grid text-start mt-4">
           <div><span class="info-label"><i class="bi bi-house"></i> Local</span><span class="info-value">{{ r.address.fullAddress }}</span></div>
-          <div><span class="info-label"><i class="bi bi-recycle"></i> Material</span><span class="info-value">{{ materialLabel[r.material] }}</span></div>
+          <div><span class="info-label"><i class="bi bi-recycle"></i> Material</span><span class="info-value">{{ materialsText(r.materials, r.otherMaterials) }}</span></div>
           <div><span class="info-label"><i class="bi bi-box-seam"></i> Volume</span><span class="info-value">{{ volumeLabel[r.volume] }}</span></div>
           <div><span class="info-label"><i class="bi bi-clock"></i> Período</span><span class="info-value">{{ longWhen(r.pickupDate, r.period, r.weekdays) }}</span></div>
         </div>
@@ -41,7 +41,7 @@
       <!-- ===================== Detalhes ===================== -->
       <div class="eco-panel mx-auto" style="max-width: 1000px">
         <p class="eyebrow">Detalhes do pedido</p>
-        <h1 class="page-title">{{ materialLabel[r.material] }}</h1>
+        <h1 class="page-title">{{ materialsText(r.materials, r.otherMaterials) }}</h1>
         <p class="text-muted-eco small mb-3">
           @if (isAvailable()) { Confira as informações antes de decidir se deseja aceitar. }
           @else if (isRefused()) { Você recusou este pedido. }
@@ -60,7 +60,7 @@
               </div>
               <div>
                 <div class="fw-semibold small mb-1"><i class="bi bi-recycle text-success me-2"></i>Material</div>
-                <div class="small">{{ materialLabel[r.material] }}</div>
+                <div class="small">{{ materialsText(r.materials, r.otherMaterials) }}</div>
               </div>
               <div>
                 <div class="fw-semibold small mb-1"><i class="bi bi-house text-success me-2"></i>Local</div>

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { MATERIAL_LABEL, firstName, shortWhen } from '../../core/labels';
+import { MATERIAL_LABEL, materialsText, firstName, shortWhen } from '../../core/labels';
 import { CollectorSummary, PickupRequest } from '../../core/models';
 import { LoadingComponent, MaterialIconComponent, StatusBadgeComponent } from '../../shared/ui';
 
@@ -70,7 +70,7 @@ import { LoadingComponent, MaterialIconComponent, StatusBadgeComponent } from '.
                   <app-material-icon />
                   <app-status-badge [status]="r.status" [available]="true" />
                 </div>
-                <div class="fw-semibold mb-2">{{ materialLabel[r.material] }}</div>
+                <div class="fw-semibold mb-2">{{ materialsText(r.materials, r.otherMaterials) }}</div>
                 <div class="small text-muted-eco mb-1"><i class="bi bi-geo-alt text-success me-1"></i>{{ r.address.neighborhood }}, {{ r.address.city }}</div>
                 <div class="small text-muted-eco mb-3"><i class="bi bi-clock text-success me-1"></i>{{ when(r) }}</div>
                 <a class="link-action mt-auto pt-2 border-top d-flex justify-content-between" [routerLink]="['pedidos', r.id]">Ver detalhes <i class="bi bi-arrow-right"></i></a>
@@ -96,6 +96,7 @@ export class CollectorHomeComponent {
   private auth = inject(AuthService);
 
   protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly materialsText = materialsText;
   protected readonly name = computed(() => firstName(this.auth.user()?.name));
   protected readonly location = computed(() => {
     const a = this.auth.user()?.serviceArea;

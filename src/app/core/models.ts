@@ -48,8 +48,10 @@ export interface Contact { id: string; name: string; phone: string; whatsAppUrl:
 
 export interface PickupRequest {
   id: string;
-  material: MaterialType;
-  otherMaterial: string | null;
+  /** Materiais a descartar (pelo menos um). */
+  materials: MaterialType[];
+  /** Descrição quando "Outros" está entre os materiais. */
+  otherMaterials: string | null;
   volume: PickupVolume;
   status: PickupStatus;
   pickupType: PickupType;
@@ -77,19 +79,20 @@ export interface RegisterRequest {
   name: string;
   phone: string;
   password: string;
-  email: string;
+  email: string | null;
   address?: AddressInput | null;
   serviceArea?: ServiceArea | null;
   /** Obrigatório quando o Prestador marca "Outros". */
   otherMaterials?: string | null;
 }
 
-export interface RegisterResult { userId: string; phone: string; email: string; message: string; }
+export interface RegisterResult { userId: string; phone: string; email: string | null; message: string; codeSent: boolean; }
 export interface AuthResult { token: string; expiresAt: string; user: UserProfile; }
 
 export interface CreatePickupRequest {
-  material: MaterialType;
-  otherMaterial?: string | null;
+  materials: MaterialType[];
+  /** Obrigatório quando "Outros" está entre os materiais. */
+  otherMaterials?: string | null;
   volume: PickupVolume;
   notes?: string | null;
   pickupType: PickupType;

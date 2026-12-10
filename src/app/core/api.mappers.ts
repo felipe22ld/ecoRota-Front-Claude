@@ -25,12 +25,15 @@ export interface PerfilApi {
   id: string; nome: string; email: string; telefone: string; perfil: PerfilUsuario;
   gerador: DadosGeradorApi | null; catador: DadosCatadorApi | null;
 }
-export interface CadastroResponseApi { id: string; nome: string; email: string; telefone: string; perfil: PerfilUsuario; telefoneConfirmado: boolean; mensagem: string; }
+export interface CadastroResponseApi { id: string; nome: string; email: string | null; telefone: string; perfil: PerfilUsuario; telefoneConfirmado: boolean; codigoEnviado?: boolean; mensagem: string; }
 
 interface SolicitacaoBaseApi {
   id: string;
-  material: TipoMaterial;
-  outroMaterial: string | null;
+  materiais?: TipoMaterial[];
+  outrosMateriais?: string | null;
+  /** Formato antigo (um material só). Lido enquanto a API em produção ainda não tiver a lista. */
+  material?: TipoMaterial;
+  outroMaterial?: string | null;
   volume: VolumeApi;
   observacoes: string | null;
   tipoRetirada: TipoRetirada;
@@ -207,9 +210,15 @@ export function toApiCadastroCatador(r: RegisterRequest) {
 // ----- Solicitações / pedidos -----
 export function toApiSolicitacao(r: CreatePickupRequest) {
   const single = r.pickupType === 'Single';
+  const materiais = r.materials.map(toApiMaterial);
+  const outros = r.materials.includes('Other') ? r.otherMaterials?.trim() || null : null;
   return {
-    material: MATERIAL_TO_API[r.material],
-    outroMaterial: r.material === 'Other' ? r.otherMaterial?.trim() || null : null,
+    materiais,
+    outrosMateriais: outros,
+    // Formato antigo, para a API que ainda espera um material só (a nova ignora estes campos).
+    // Remover quando a versão com lista de materiais estiver publicada.
+    material: materiais.includes('Outros') && materiais.length === 1 ? 'Outros' : materiais.find(m => m !== 'Outros') ?? materiais[0],
+    outroMaterial: materiais.includes('Outros') && materiais.length === 1 ? outros : null,
     volume: VOLUME_TO_API[r.volume],
     observacoes: r.notes || null,
     tipoRetirada: TYPE_TO_API[r.pickupType],
@@ -228,8 +237,8 @@ function apiDate(value: string | null | undefined): string | null {
 function fromApiBase(s: SolicitacaoBaseApi): Omit<PickupRequest, 'requesterName' | 'requester' | 'collector' | 'sameNeighborhood'> {
   return {
     id: s.id,
-    material: MATERIAL_FROM_API[s.material],
-    otherMaterial: s.outroMaterial,
+    materials: (s.materiais ?? (s.material ? [s.material] : [])).map(m => MATERIAL_FROM_API[m]),
+    otherMaterials: s.outrosMateriais ?? s.outroMaterial ?? null,
     volume: VOLUME_FROM_API[s.volume],
     status: STATUS_FROM_API[s.status],
     pickupType: TYPE_FROM_API[s.tipoRetirada],

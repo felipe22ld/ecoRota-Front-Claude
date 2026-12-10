@@ -44,7 +44,7 @@ export class RegisterComponent implements OnInit {
     phone: ['', [Validators.required, Validators.minLength(14)]],
     // Regras da API: 8+ caracteres com maiúscula, minúscula e número; o Identity também exige um símbolo.
     password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', Validators.email], // opcional na API
   });
 
   // Etapa 3 — Gerador
@@ -60,11 +60,13 @@ export class RegisterComponent implements OnInit {
   // Etapa 4
   protected readonly pending = signal<PendingVerification | null>(null);
   protected readonly code = this.fb.nonNullable.control('', [Validators.required, Validators.pattern(/^\d{6}$/)]);
+  protected readonly info = signal<string | null>(null);
+  protected readonly resending = signal(false);
 
   ngOnInit(): void {
-    // Retoma a confirmação de um cadastro já criado neste navegador (formato antigo, sem e-mail, é descartado).
+    // Retoma a confirmação de um cadastro já criado neste navegador.
     const pending = this.auth.pending;
-    if (pending?.email) this.enterVerification(pending);
+    if (pending?.phone) this.enterVerification(pending);
     else if (pending) this.auth.clearPending();
   }
 
@@ -120,7 +122,7 @@ export class RegisterComponent implements OnInit {
       name: b.name.trim(),
       phone: b.phone,
       password: b.password,
-      email: b.email.trim(),
+      email: b.email.trim() || null,
       address: role === 'Generator' ? addressValue(this.address) : null,
       serviceArea: role === 'Collector'
         ? { city: this.area.value.city!.trim(), neighborhood: this.area.value.neighborhood!.trim(), materials: this.selectedMaterials() }
@@ -132,6 +134,7 @@ export class RegisterComponent implements OnInit {
         const pending: PendingVerification = { userId: res.userId, email: res.email, phone: res.phone, role };
         this.auth.savePending(pending);
         this.enterVerification(pending);
+        if (!res.codeSent) this.error.set('Não conseguimos enviar o SMS agora. Toque em "Reenviar código".');
       },
       error: err => { this.loading.set(false); this.error.set(errorMessage(err)); },
     });
@@ -154,7 +157,7 @@ export class RegisterComponent implements OnInit {
     if (!p || this.code.invalid) return;
     this.loading.set(true);
     this.error.set(null);
-    this.api.confirmPhone(p.email, this.code.value).subscribe({
+    this.api.confirmPhone(p.phone, this.code.value).subscribe({
       next: () => {
         this.auth.clearPending();
         const password = this.basic.controls.password.value;
@@ -180,6 +183,19 @@ export class RegisterComponent implements OnInit {
         });
       },
       error: err => { this.loading.set(false); this.error.set(errorMessage(err)); },
+    });
+  }
+
+  /** Pede um código novo (o anterior expira em 120 s). */
+  resend(): void {
+    const p = this.pending();
+    if (!p || this.resending()) return;
+    this.resending.set(true);
+    this.error.set(null);
+    this.info.set(null);
+    this.api.resendCode(p.phone).subscribe({
+      next: () => { this.resending.set(false); this.code.reset(); this.info.set('Enviamos um novo código por SMS.'); },
+      error: err => { this.resending.set(false); this.error.set(errorMessage(err)); },
     });
   }
 

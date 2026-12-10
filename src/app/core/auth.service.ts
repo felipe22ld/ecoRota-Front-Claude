@@ -8,9 +8,9 @@ const PENDING_KEY = 'ecorota.pendingVerification';
 
 /**
  * Cadastro criado mas com telefone ainda não confirmado (permite retomar a etapa 4).
- * A API confirma pelo e-mail + código do SMS. A senha nunca é salva aqui.
+ * A API confirma pelo telefone + código do SMS. A senha nunca é salva aqui.
  */
-export interface PendingVerification { userId: string; email: string; phone: string; role: UserRole; }
+export interface PendingVerification { userId: string; email: string | null; phone: string; role: UserRole; }
 
 function read<T>(storage: Storage, key: string): T | null {
   try {

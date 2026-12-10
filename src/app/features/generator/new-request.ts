@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { switchMap, of } from 'rxjs';
 import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { MATERIALS, MATERIAL_LABEL, MATERIAL_SHORT, PERIOD_LABEL, PICKUP_TYPE_LABEL, VOLUME_LABEL, WEEKDAYS, WEEKDAY_LABEL, longWhen, todayIso } from '../../core/labels';
+import { MATERIALS, MATERIAL_LABEL, materialsText, MATERIAL_SHORT, PERIOD_LABEL, PICKUP_TYPE_LABEL, VOLUME_LABEL, WEEKDAYS, WEEKDAY_LABEL, longWhen, todayIso } from '../../core/labels';
 import { MaterialType, PickupPeriod, PickupRequest, PickupType, PickupVolume, Weekday } from '../../core/models';
 import { StatusBadgeComponent } from '../../shared/ui';
 
@@ -28,6 +28,7 @@ export class NewRequestComponent {
   protected readonly materials = MATERIALS;
   protected readonly materialShort = MATERIAL_SHORT;
   protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly materialsText = materialsText;
   protected readonly volumeLabel = VOLUME_LABEL;
   protected readonly typeLabel = PICKUP_TYPE_LABEL;
   protected readonly periods: PickupPeriod[] = ['Morning', 'Afternoon', 'Evening'];
@@ -39,6 +40,8 @@ export class NewRequestComponent {
   protected readonly canUploadPhoto = API_FEATURES.photoUpload;
   /** Dias escolhidos na retirada fixa. */
   protected readonly selectedDays = signal<Weekday[]>([]);
+  /** Materiais escolhidos (pode ser mais de um). */
+  protected readonly selectedMaterials = signal<MaterialType[]>([]);
 
   protected readonly address = computed(() => this.auth.user()?.address ?? null);
   protected readonly loading = signal(false);
@@ -48,8 +51,7 @@ export class NewRequestComponent {
   protected readonly created = signal<PickupRequest | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({
-    material: [null as MaterialType | null, Validators.required],
-    otherMaterial: [''],
+    otherMaterials: ['', Validators.maxLength(100)],
     volume: ['Low' as PickupVolume],
     notes: ['', Validators.maxLength(500)],
     pickupType: ['Single' as PickupType],
@@ -62,7 +64,11 @@ export class NewRequestComponent {
     this.api.me().subscribe({ next: u => this.auth.setUser(u) });
   }
 
-  set<K extends 'material' | 'volume' | 'pickupType'>(key: K, value: (typeof this.form.value)[K]): void {
+  toggleMaterial(m: MaterialType): void {
+    this.selectedMaterials.update(list => (list.includes(m) ? list.filter(x => x !== m) : [...list, m]));
+  }
+
+  set<K extends 'volume' | 'pickupType'>(key: K, value: (typeof this.form.value)[K]): void {
     this.form.controls[key].setValue(value as never);
   }
 
@@ -82,7 +88,9 @@ export class NewRequestComponent {
   /** Validações que o formulário reativo não cobre (mesmas regras da API). */
   get extraInvalid(): boolean {
     const v = this.form.getRawValue();
-    if (v.material === 'Other' && !v.otherMaterial.trim()) return true;
+    const materials = this.selectedMaterials();
+    if (materials.length === 0) return true;
+    if (materials.includes('Other') && !v.otherMaterials.trim()) return true;
     return v.pickupType === 'Recurring' ? this.selectedDays().length === 0 : !v.pickupDate;
   }
 
@@ -98,8 +106,8 @@ export class NewRequestComponent {
     this.loading.set(true);
     this.error.set(null);
     this.api.createPickup({
-      material: v.material!,
-      otherMaterial: v.material === 'Other' ? v.otherMaterial.trim() : null,
+      materials: this.selectedMaterials(),
+      otherMaterials: this.selectedMaterials().includes('Other') ? v.otherMaterials.trim() : null,
       volume: v.volume,
       notes: v.notes.trim() || null,
       pickupType: v.pickupType,
@@ -118,6 +126,7 @@ export class NewRequestComponent {
     this.created.set(null);
     this.removePhoto();
     this.selectedDays.set([]);
-    this.form.reset({ material: null, otherMaterial: '', volume: 'Low', notes: '', pickupType: 'Single', pickupDate: this.today, period: 'Morning' });
+    this.selectedMaterials.set([]);
+    this.form.reset({ otherMaterials: '', volume: 'Low', notes: '', pickupType: 'Single', pickupDate: this.today, period: 'Morning' });
   }
 }

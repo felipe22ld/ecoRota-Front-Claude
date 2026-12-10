@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../../core/api.service';
-import { MATERIALS, MATERIAL_LABEL, MATERIAL_SHORT, PERIOD_LABEL, VOLUME_LABEL, shortWhen } from '../../core/labels';
+import { MATERIALS, MATERIAL_LABEL, materialsText, MATERIAL_SHORT, PERIOD_LABEL, VOLUME_LABEL, shortWhen } from '../../core/labels';
 import { MaterialType, PickupRequest } from '../../core/models';
 import { LoadingComponent, MaterialIconComponent, StatusBadgeComponent } from '../../shared/ui';
 
@@ -37,7 +37,7 @@ import { LoadingComponent, MaterialIconComponent, StatusBadgeComponent } from '.
               <div class="d-flex align-items-center gap-3 col-main">
                 <app-material-icon />
                 <div>
-                  <div class="fw-semibold">{{ materialLabel[r.material] }}</div>
+                  <div class="fw-semibold">{{ materialsText(r.materials, r.otherMaterials) }}</div>
                   <div class="small text-muted-eco"><i class="bi bi-geo-alt text-success me-1"></i>{{ r.address.neighborhood }}, {{ r.address.city }}</div>
                 </div>
               </div>
@@ -65,6 +65,7 @@ export class AvailableComponent {
   protected readonly materials = MATERIALS;
   protected readonly materialShort = MATERIAL_SHORT;
   protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly materialsText = materialsText;
   protected readonly volumeLabel = VOLUME_LABEL;
   protected readonly periodLabel = PERIOD_LABEL;
   protected readonly material = signal<MaterialType | null>(null);

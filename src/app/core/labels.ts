@@ -22,6 +22,13 @@ export const MATERIAL_SHORT: Record<MaterialType, string> = {
   Other: 'Outros',
 };
 
+/** "Plástico, Vidro e Outros (isopor)" — lista de materiais de uma solicitação. */
+export function materialsText(materials: MaterialType[], other?: string | null, short = false): string {
+  const names = MATERIALS.filter(m => materials.includes(m))
+    .map(m => (m === 'Other' && other ? `Outros (${other})` : (short ? MATERIAL_SHORT : MATERIAL_LABEL)[m]));
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}` : names[0] ?? '--';
+}
+
 export const STATUS_LABEL: Record<PickupStatus, string> = {
   AwaitingCollector: 'Aguardando prestador',
   Accepted: 'Aceito',

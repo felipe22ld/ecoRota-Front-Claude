@@ -74,6 +74,7 @@
           <label class="small-label" for="email">E-mail</label>
           <input id="email" class="form-control" formControlName="email" placeholder="voce@exemplo.com" type="email" autocomplete="email"
                  [class.is-invalid]="invalid('email')" />
+          <div class="form-text">Opcional</div>
           <div class="invalid-feedback">Informe um e-mail válido.</div>
         </div>
 
@@ -142,23 +143,25 @@
         </p>
       </div>
 
-      <div class="alert alert-light border small py-2">
-        <i class="bi bi-terminal me-1"></i> Rodando a API localmente, o SMS não é enviado: o código aparece no console da API.
-      </div>
-
       <div class="code-box mx-auto">
         <label class="small-label" for="code">Código de verificação</label>
         <input id="code" class="form-control code-input" [formControl]="code" placeholder="000000" inputmode="numeric"
                autocomplete="one-time-code" maxlength="6" (input)="onCode($event)" (keyup.enter)="confirm()" />
 
         @if (error()) { <div class="alert alert-danger small py-2 mt-3 mb-0">{{ error() }}</div> }
+        @if (info()) { <div class="alert alert-success small py-2 mt-3 mb-0">{{ info() }}</div> }
 
         <button class="btn btn-dark-green w-100 mt-3" type="button" [disabled]="code.invalid || loading()" (click)="confirm()">
           @if (loading()) { <span class="spinner-border spinner-border-sm me-2"></span> }
           Confirmar
         </button>
 
-        <div class="text-center mt-3">
+        <div class="text-center mt-3 d-grid gap-2">
+          <button class="btn btn-link link-action p-0" type="button" [disabled]="resending()" (click)="resend()">
+            @if (resending()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            Reenviar código
+          </button>
+          <p class="text-muted-eco mb-0" style="font-size: .72rem">O código vale por 2 minutos.</p>
           <button class="btn btn-link p-0 text-muted-eco text-decoration-none" style="font-size: .78rem" type="button" (click)="restart()">Começar outro cadastro</button>
         </div>
       </div>

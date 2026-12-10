@@ -43,12 +43,17 @@ export class ApiService {
     const call = body.role === 'Generator'
       ? this.http.post<CadastroResponseApi>('/api/auth/cadastrar-gerador', toApiCadastroGerador(body))
       : this.http.post<CadastroResponseApi>('/api/auth/cadastrar-catador', toApiCadastroCatador(body));
-    return call.pipe(map(r => ({ userId: r.id, phone: r.telefone, email: r.email, message: r.mensagem })));
+    return call.pipe(map(r => ({ userId: r.id, phone: r.telefone, email: r.email, message: r.mensagem, codeSent: r.codigoEnviado !== false })));
   }
 
   /** Confirma o telefone com o código do SMS. A API responde 204 (sem token): depois é preciso fazer login. */
-  confirmPhone(email: string, code: string): Observable<void> {
-    return this.http.post<void>('/api/auth/confirmar-telefone', { email, codigo: code });
+  confirmPhone(phone: string, code: string): Observable<void> {
+    return this.http.post<void>('/api/auth/confirmar-telefone', { telefone: phone, codigo: code });
+  }
+
+  /** Gera e envia um novo código (o anterior vale por 120 s). */
+  resendCode(phone: string): Observable<void> {
+    return this.http.post<void>('/api/auth/reenviar-codigo', { telefone: phone });
   }
 
   login(phone: string, password: string): Observable<AuthResult> {
@@ -99,7 +104,7 @@ export class ApiService {
   available(material?: MaterialType | null): Observable<PickupRequest[]> {
     return this.http.get<PedidoApi[]>('/api/pedidos/disponiveis').pipe(
       map(list => list.map(p => fromApiPedido(p, this.auth.user()))),
-      map(list => (material ? list.filter(r => r.material === material) : list)),
+      map(list => (material ? list.filter(r => r.materials.includes(material)) : list)),
     );
   }
 

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { MATERIAL_LABEL, PICKUP_TYPE_LABEL, VOLUME_LABEL, formatDateTime, formatPhone, longWhen } from '../../core/labels';
+import { MATERIAL_LABEL, materialsText, PICKUP_TYPE_LABEL, VOLUME_LABEL, formatDateTime, formatPhone, longWhen } from '../../core/labels';
 import { PickupRequest } from '../../core/models';
 import { LoadingComponent, PickupTimelineComponent, StatusBadgeComponent } from '../../shared/ui';
 
@@ -26,6 +26,7 @@ export class OrderDetailComponent {
   readonly id = input.required<string>();
 
   protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly materialsText = materialsText;
   protected readonly volumeLabel = VOLUME_LABEL;
   protected readonly typeLabel = PICKUP_TYPE_LABEL;
   protected readonly longWhen = longWhen;

@@ -22,7 +22,7 @@
 
       <div class="info-grid text-start mt-4">
         <div><span class="info-label"><i class="bi bi-house"></i> Local</span><span class="info-value">{{ req.address.fullAddress }}</span></div>
-        <div><span class="info-label"><i class="bi bi-recycle"></i> Material</span><span class="info-value">{{ materialLabel[req.material] }}</span></div>
+        <div><span class="info-label"><i class="bi bi-recycle"></i> Material</span><span class="info-value">{{ materialsText(req.materials, req.otherMaterials) }}</span></div>
         <div><span class="info-label"><i class="bi bi-box-seam"></i> Volume</span><span class="info-value">{{ volumeLabel[req.volume] }}</span></div>
         <div><span class="info-label"><i class="bi bi-truck"></i> Retirada</span><span class="info-value">{{ typeLabel[req.pickupType] }} • {{ longWhen(req.pickupDate, req.period, req.weekdays) }}</span></div>
       </div>
@@ -52,16 +52,20 @@
         }
       </div>
 
-      <label class="small-label">Tipo de material</label>
+      <div class="d-flex justify-content-between align-items-baseline">
+        <label class="small-label">Tipos de material</label>
+        <span class="text-muted-eco" style="font-size: .72rem">Escolha um ou mais</span>
+      </div>
       <div class="d-flex flex-wrap gap-2 mb-3">
         @for (m of materials; track m) {
-          <button type="button" class="chip" [class.active]="form.value.material === m" (click)="set('material', m)">{{ materialShort[m] }}</button>
+          <button type="button" class="chip" [class.active]="selectedMaterials().includes(m)" [attr.aria-pressed]="selectedMaterials().includes(m)"
+                  (click)="toggleMaterial(m)">{{ materialShort[m] }}</button>
         }
       </div>
-      @if (form.value.material === 'Other') {
+      @if (selectedMaterials().includes('Other')) {
         <div class="mb-3">
-          <label class="small-label" for="other">Qual outro material?</label>
-          <input id="other" class="form-control" formControlName="otherMaterial" placeholder="Descreva o material" />
+          <label class="small-label" for="other">Quais outros materiais?</label>
+          <input id="other" class="form-control" formControlName="otherMaterials" placeholder="Ex.: óleo de cozinha, isopor" maxlength="100" />
         </div>
       }
 

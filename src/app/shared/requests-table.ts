@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { MATERIAL_LABEL, shortWhen } from '../core/labels';
+import { MATERIAL_LABEL, materialsText, shortWhen } from '../core/labels';
 import { PickupRequest } from '../core/models';
 import { MaterialIconComponent, StatusBadgeComponent } from './ui';
 
@@ -27,7 +27,7 @@ import { MaterialIconComponent, StatusBadgeComponent } from './ui';
                 <td>
                   <div class="d-flex align-items-center gap-2">
                     <app-material-icon />
-                    <span class="fw-semibold">{{ materialLabel[r.material] }}</span>
+                    <span class="fw-semibold">{{ materialsText(r.materials, r.otherMaterials) }}</span>
                   </div>
                 </td>
                 <td>{{ personLabel() === 'Prestador' ? (r.collector?.name ?? '--') : r.requesterName }}</td>
@@ -51,5 +51,6 @@ export class RequestsTableComponent {
   readonly emptyText = input('Nenhuma solicitação por aqui ainda.');
 
   protected readonly materialLabel = MATERIAL_LABEL;
+  protected readonly materialsText = materialsText;
   protected when(r: PickupRequest): string { return shortWhen(r.pickupDate, r.period, r.weekdays); }
 }
