@@ -1,9 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { switchMap, of } from 'rxjs';
+import { catchError, switchMap, of } from 'rxjs';
 import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { compressImage } from '../../core/image';
 import { MATERIALS, MATERIAL_LABEL, materialsText, MATERIAL_SHORT, PERIOD_LABEL, PICKUP_TYPE_LABEL, VOLUME_LABEL, WEEKDAYS, WEEKDAY_LABEL, longWhen, todayIso } from '../../core/labels';
 import { MaterialType, PickupPeriod, PickupRequest, PickupType, PickupVolume, Weekday } from '../../core/models';
 import { StatusBadgeComponent } from '../../shared/ui';
@@ -48,6 +49,10 @@ export class NewRequestComponent {
   protected readonly error = signal<string | null>(null);
   protected readonly photo = signal<File | null>(null);
   protected readonly photoPreview = signal<string | null>(null);
+  /** Comprimindo a foto escolhida. */
+  protected readonly preparingPhoto = signal(false);
+  /** A solicitação foi publicada, mas a foto não foi enviada. */
+  protected readonly photoWarning = signal<string | null>(null);
   protected readonly created = signal<PickupRequest | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({
@@ -72,10 +77,26 @@ export class NewRequestComponent {
     this.form.controls[key].setValue(value as never);
   }
 
-  onPhoto(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    if (file && file.size > 5 * 1024 * 1024) { this.error.set('A foto deve ter no máximo 5 MB.'); return; }
+  /** Comprime a foto assim que é escolhida: o preview já mostra o que vai ser enviado. */
+  async onPhoto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    if (input.value !== undefined) input.value = ''; // permite escolher o mesmo arquivo de novo
     this.error.set(null);
+    if (!file) { this.setPhoto(null); return; }
+    if (file.size > 25 * 1024 * 1024) { this.error.set('A foto deve ter no máximo 25 MB.'); return; }
+
+    this.preparingPhoto.set(true);
+    try {
+      this.setPhoto(await compressImage(file));
+    } catch (e) {
+      this.error.set(e instanceof Error ? e.message : 'Não foi possível usar esta foto.');
+    } finally {
+      this.preparingPhoto.set(false);
+    }
+  }
+
+  private setPhoto(file: File | null): void {
     this.photo.set(file);
     if (this.photoPreview()) URL.revokeObjectURL(this.photoPreview()!);
     this.photoPreview.set(file ? URL.createObjectURL(file) : null);
@@ -95,16 +116,17 @@ export class NewRequestComponent {
   }
 
   removePhoto(): void {
-    this.onPhoto({ target: { files: [] } } as unknown as Event);
+    this.setPhoto(null);
   }
 
   submit(): void {
-    if (this.form.invalid || this.extraInvalid || !this.address()) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid || this.extraInvalid || !this.address() || this.preparingPhoto()) { this.form.markAllAsTouched(); return; }
     const v = this.form.getRawValue();
     const recurring = v.pickupType === 'Recurring';
 
     this.loading.set(true);
     this.error.set(null);
+    this.photoWarning.set(null);
     this.api.createPickup({
       materials: this.selectedMaterials(),
       otherMaterials: this.selectedMaterials().includes('Other') ? v.otherMaterials.trim() : null,
@@ -115,7 +137,21 @@ export class NewRequestComponent {
       weekdays: recurring ? this.selectedDays() : [],
       period: v.period,
     }).pipe(
-      switchMap(req => (this.canUploadPhoto && this.photo() ? this.api.uploadPhoto(req.id, this.photo()!) : of(req))),
+      // A solicitação já foi criada: se a foto falhar, avisa em vez de dar a publicação como erro.
+      switchMap(req => {
+        const photo = this.photo();
+        if (!this.canUploadPhoto || !photo) return of(req);
+        if (!req.photoSupported) {
+          this.photoWarning.set('Sua solicitação foi publicada, mas a foto não foi enviada: o servidor ainda não aceita fotos.');
+          return of(req);
+        }
+        return this.api.uploadPhoto(req.id, photo).pipe(
+          catchError(err => {
+            this.photoWarning.set(`Sua solicitação foi publicada, mas a foto não foi enviada: ${errorMessage(err)}`);
+            return of(req);
+          }),
+        );
+      }),
     ).subscribe({
       next: req => { this.loading.set(false); this.created.set(req); window.scrollTo({ top: 0 }); },
       error: err => { this.loading.set(false); this.error.set(errorMessage(err)); },
@@ -124,6 +160,7 @@ export class NewRequestComponent {
 
   newRequest(): void {
     this.created.set(null);
+    this.photoWarning.set(null);
     this.removePhoto();
     this.selectedDays.set([]);
     this.selectedMaterials.set([]);

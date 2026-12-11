@@ -19,7 +19,7 @@ import {
  */
 export const API_FEATURES = {
   cancelPickup: false,
-  photoUpload: false,
+  photoUpload: true,
   pickupProgress: true, // iniciar coleta / marcar como coletado
   profileEdit: true,
   nearbyCollectors: false,
@@ -77,7 +77,22 @@ export class ApiService {
       .pipe(map(s => fromApiSolicitacao(s, this.auth.user())));
   }
 
-  uploadPhoto(_id: string, _file: File): Observable<PickupRequest> { return notSupported('O envio de foto'); }
+  /** Anexa (ou troca) a foto da solicitação. Mande a foto já comprimida (core/image.ts). */
+  uploadPhoto(id: string, file: File): Observable<PickupRequest> {
+    const form = new FormData();
+    form.append('arquivo', file, file.name);
+    return this.http.post<SolicitacaoApi>(`/api/solicitacoes/${id}/foto`, form)
+      .pipe(map(s => fromApiSolicitacao(s, this.auth.user())));
+  }
+
+  /**
+   * Foto da solicitação como Blob. Vem pelo HttpClient (com o token do interceptor):
+   * um <img src="/api/..."> direto não manda o Authorization. Exiba com URL.createObjectURL.
+   */
+  photo(id: string): Observable<Blob> {
+    const url = this.auth.user()?.role === 'Collector' ? `/api/pedidos/${id}/foto` : `/api/solicitacoes/${id}/foto`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
 
   myPickups(status?: PickupStatus | null, take?: number): Observable<PickupRequest[]> {
     return this.http.get<SolicitacaoApi[]>('/api/solicitacoes').pipe(

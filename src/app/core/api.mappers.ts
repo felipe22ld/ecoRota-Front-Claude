@@ -43,6 +43,8 @@ interface SolicitacaoBaseApi {
   aceitaEm: string | null;
   coletandoEm: string | null;
   coletadoEm: string | null;
+  /** Ausente em versões da API sem os endpoints de foto. */
+  temFoto?: boolean;
 }
 /** GET /api/solicitacoes (visão do Gerador). */
 export interface SolicitacaoApi extends SolicitacaoBaseApi { prestador: string | null; }
@@ -239,7 +241,8 @@ function fromApiBase(s: SolicitacaoBaseApi): Omit<PickupRequest, 'requesterName'
     weekdays: s.diasSemana ?? [],
     period: PERIOD_FROM_API[s.periodo],
     notes: s.observacoes,
-    photoUrl: null,
+    hasPhoto: s.temFoto === true,
+    photoSupported: typeof s.temFoto === 'boolean',
     address: fromApiAddress(s.endereco),
     createdAt: apiDate(s.criadaEm)!,
     acceptedAt: apiDate(s.aceitaEm),

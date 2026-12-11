@@ -59,7 +59,10 @@ export interface PickupRequest {
   weekdays: Weekday[]; // retirada fixa
   period: PickupPeriod;
   notes: string | null;
-  photoUrl: string | null;
+  /** Se o gerador anexou foto. A imagem vem de ApiService.photo(id), que exige o token. */
+  hasPhoto: boolean;
+  /** A API devolveu o campo temFoto, ou seja, já tem os endpoints de foto. */
+  photoSupported: boolean;
   address: AddressDto;
   requesterName: string;
   requester: Contact | null;

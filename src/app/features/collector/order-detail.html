@@ -89,8 +89,10 @@
             </div>
           </div>
           <div class="col-md-6">
-            @if (r.photoUrl) {
-              <img [src]="r.photoUrl" alt="Foto dos materiais" class="photo" />
+            @if (photo.url(); as url) {
+              <img [src]="url" alt="Foto dos materiais" class="photo" />
+            } @else if (r.hasPhoto) {
+              <div class="no-photo"><i class="bi bi-image"></i><span class="small mt-2">{{ photo.failed() ? 'Não foi possível carregar a foto' : 'Carregando foto…' }}</span></div>
             } @else {
               <div class="no-photo"><i class="bi bi-image"></i><span class="small mt-2">O solicitante não enviou foto</span></div>
             }

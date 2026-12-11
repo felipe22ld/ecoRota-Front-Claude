@@ -5,6 +5,7 @@ import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { MATERIAL_LABEL, materialsText, PICKUP_TYPE_LABEL, VOLUME_LABEL, formatDateTime, formatPhone, longWhen } from '../../core/labels';
 import { PickupRequest } from '../../core/models';
+import { photoLoader } from '../../core/photo-loader';
 import { LoadingComponent, PickupTimelineComponent, StatusBadgeComponent } from '../../shared/ui';
 
 /** Detalhes do pedido para o Prestador: aceitar → "Esta coleta agora é sua" → Coletando → Coletado, ou recusar. */
@@ -45,10 +46,11 @@ export class OrderDetailComponent {
   protected readonly isAvailable = computed(() => this.req()?.status === 'AwaitingCollector');
   protected readonly isRefused = computed(() => this.req()?.status === 'Refused');
   protected readonly refusing = signal(false);
+  protected readonly photo = photoLoader();
 
   ngOnInit(): void {
     this.api.pickup(this.id()).subscribe({
-      next: r => { this.req.set(r); this.loading.set(false); },
+      next: r => { this.req.set(r); this.loading.set(false); this.photo.load(r); },
       error: err => { this.error.set(errorMessage(err)); this.loading.set(false); },
     });
   }

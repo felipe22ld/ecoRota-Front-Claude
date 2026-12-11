@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { API_FEATURES, ApiService, errorMessage } from '../../core/api.service';
 import { MATERIAL_LABEL, materialsText, PICKUP_TYPE_LABEL, VOLUME_LABEL, formatPhone, longWhen } from '../../core/labels';
 import { PickupRequest } from '../../core/models';
+import { photoLoader } from '../../core/photo-loader';
 import { LoadingComponent, StatusBadgeComponent, PickupTimelineComponent } from '../../shared/ui';
 
 @Component({
@@ -25,7 +26,7 @@ import { LoadingComponent, StatusBadgeComponent, PickupTimelineComponent } from 
           <app-status-badge [status]="r.status" />
 
           <div class="row g-4 mt-1">
-            <div [class]="r.photoUrl ? 'col-md-7' : 'col-12'">
+            <div [class]="r.hasPhoto ? 'col-md-7' : 'col-12'">
               <div class="info-grid">
                 <div><span class="info-label"><i class="bi bi-house"></i> Local</span><span class="info-value">{{ r.address.fullAddress }}</span></div>
                 <div>
@@ -48,8 +49,17 @@ import { LoadingComponent, StatusBadgeComponent, PickupTimelineComponent } from 
                 <app-pickup-timeline [request]="r" />
               </div>
             </div>
-            @if (r.photoUrl) {
-              <div class="col-md-5"><img [src]="r.photoUrl" alt="Foto dos materiais" class="img-fluid rounded-3 w-100" style="max-height: 320px; object-fit: cover" /></div>
+            @if (r.hasPhoto) {
+              <div class="col-md-5">
+                @if (photo.url(); as url) {
+                  <img [src]="url" alt="Foto dos materiais" class="img-fluid rounded-3 w-100" style="max-height: 320px; object-fit: cover" />
+                } @else {
+                  <div class="d-flex flex-column align-items-center justify-content-center rounded-3 text-muted-eco small" style="min-height: 200px; background: var(--eco-bg)">
+                    <i class="bi bi-image fs-3"></i>
+                    <span class="mt-2">{{ photo.failed() ? 'Não foi possível carregar a foto' : 'Carregando foto…' }}</span>
+                  </div>
+                }
+              </div>
             }
           </div>
 
@@ -89,10 +99,11 @@ export class RequestDetailComponent {
   protected readonly busy = signal(false);
   protected readonly confirming = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly photo = photoLoader();
 
   ngOnInit(): void {
     this.api.pickup(this.id()).subscribe({
-      next: r => { this.req.set(r); this.loading.set(false); },
+      next: r => { this.req.set(r); this.loading.set(false); this.photo.load(r); },
       error: err => { this.error.set(errorMessage(err)); this.loading.set(false); },
     });
   }
